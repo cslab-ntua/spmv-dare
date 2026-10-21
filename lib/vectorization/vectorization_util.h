@@ -21,11 +21,18 @@
 
 #define vec_x2_size(size)  CONCAT(vec_x2_, size)
 
+/* Upper limit for '#pragma GCC unroll' in the vec_loop_* helpers.
+ * Fully unrolling very wide vectors makes functions too large, compilation too long.
+ */
+#ifndef VEC_UNROLL_MAX
+	#define VEC_UNROLL_MAX  16
+#endif
+#define vec_unroll_factor(N)  (((N) > VEC_UNROLL_MAX) ? VEC_UNROLL_MAX : (N))
 
 #define vec_loop_expr(type, N, tmp, iter, code)                    \
 ({                                                                 \
 	type tmp;                                                  \
-	PRAGMA(GCC unroll N)                                       \
+	PRAGMA(GCC unroll vec_unroll_factor(N))                    \
 	for (__attribute__((unused)) long iter=0;iter<N;iter++)    \
 	{                                                          \
 		code                                               \
@@ -37,7 +44,7 @@
 #define vec_loop_expr_init(type, N, tmp, init, iter, code)         \
 ({                                                                 \
 	type tmp = init;                                           \
-	PRAGMA(GCC unroll N)                                       \
+	PRAGMA(GCC unroll vec_unroll_factor(N))                    \
 	for (__attribute__((unused)) long iter=0;iter<N;iter++)    \
 	{                                                          \
 		code                                               \
@@ -48,7 +55,7 @@
 
 #define vec_loop_stmt(N, iter, code)                               \
 do {                                                               \
-	PRAGMA(GCC unroll N)                                       \
+	PRAGMA(GCC unroll vec_unroll_factor(N))                    \
 	for (__attribute__((unused)) long iter=0;iter<N;iter++)    \
 	{                                                          \
 		code                                               \
