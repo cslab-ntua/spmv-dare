@@ -39,10 +39,14 @@ validation_dirs=(
 matrices_validation=( 
     $(
         for ((i=0;i<${#matrices_validation[@]};i++)); do
-            m="${matrices_validation[i]}.mtx"
+            m="${matrices_validation[i]}"
             for d in "${path_validation[@]}"; do
-                if [[ -f "${d}/${m}" ]]; then
-                    echo "${d}/${m}"
+                if [[ -f "${d}/${m}.mtx" ]]; then
+                    echo "${d}/${m}.mtx"
+                    break
+                fi
+                if [[ -f "${d}/${m}/${m}.mtx" ]]; then
+                    echo "${d}/${m}/${m}.mtx"
                     break
                 fi
             done

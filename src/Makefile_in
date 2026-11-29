@@ -73,6 +73,17 @@ spmv_sell_c_s$(SUFFIX).exe: $(OBJ_DIR)/bench$(SUFFIX).o $(OBJ_DIR)/bench_spmv$(S
 spmv_div_rf$(SUFFIX).exe: $(OBJ_DIR)/bench$(SUFFIX).o $(OBJ_DIR)/bench_spmv$(SUFFIX).o $(OBJ_DIR)/div_rf$(SUFFIX).o $(LIB_OBJ)
 	$(CPP) $(CPPFLAGS) $^ -o $@ $(LDFLAGS)
 
+
+sddmm_csr$(SUFFIX).exe: $(OBJ_DIR)/bench$(SUFFIX).o $(OBJ_DIR)/bench_sddmm$(SUFFIX).o sddmm_kernels/csr.cpp $(LIB_OBJ)
+	$(CPP) $(CPPFLAGS) $^ -o $@ $(LDFLAGS)
+sddmm_csr_vec$(SUFFIX).exe: $(OBJ_DIR)/bench$(SUFFIX).o $(OBJ_DIR)/bench_sddmm$(SUFFIX).o sddmm_kernels/csr_vec.cpp $(LIB_OBJ)
+	$(CPP) $(CPPFLAGS) $^ -o $@ $(LDFLAGS)
+sddmm_coo_vec$(SUFFIX).exe: $(OBJ_DIR)/bench$(SUFFIX).o $(OBJ_DIR)/bench_sddmm$(SUFFIX).o sddmm_kernels/coo_vec.cpp $(LIB_OBJ)
+	$(CPP) $(CPPFLAGS) $^ -o $@ $(LDFLAGS)
+sddmm_coo_vec_z_order$(SUFFIX).exe: $(OBJ_DIR)/bench$(SUFFIX).o $(OBJ_DIR)/bench_sddmm$(SUFFIX).o sddmm_kernels/coo_vec_z_order.cpp $(LIB_OBJ)
+	$(CPP) $(CPPFLAGS) $^ -o $@ $(LDFLAGS)
+
+
 ############################################################
 
 # Object files
@@ -85,6 +96,8 @@ $(call Rule_Auto_Dependencies,$(OBJ_DIR)/div_rf$(SUFFIX).o,spmv_kernels/DIV/div.
 $(call Rule_Auto_Dependencies,$(OBJ_DIR)/bench$(SUFFIX).o,bench.cpp,$(CPPFLAGS))
 	$(CPP) $(CPPFLAGS) -c $< -o $@
 $(call Rule_Auto_Dependencies,$(OBJ_DIR)/bench_spmv$(SUFFIX).o,bench_spmv.cpp,$(CPPFLAGS))
+	$(CPP) $(CPPFLAGS) -c $< -o $@
+$(call Rule_Auto_Dependencies,$(OBJ_DIR)/bench_sddmm$(SUFFIX).o,bench_sddmm.cpp,$(CPPFLAGS))
 	$(CPP) $(CPPFLAGS) -c $< -o $@
 
 # Library

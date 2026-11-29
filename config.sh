@@ -68,8 +68,8 @@ declare -A conf_vars
 conf_vars=(
 
     # Whether the OCT QEMU emulator is used.
-    # ['OCT_QEMU_EMULATION']=0
-    ['OCT_QEMU_EMULATION']=1
+    ['OCT_QEMU_EMULATION']=0
+    # ['OCT_QEMU_EMULATION']=1
 
     # Path to QEMU RISC-V user emulator and cross library prefix
     ['QEMU_BIN']="${QEMU_BIN:-${script_dir}/../../vec_sdv1/build/qemu-riscv64}"
@@ -84,16 +84,23 @@ conf_vars=(
     ['SDV_TRACING']=0
     # ['SDV_TRACING']=1
 
-    # ['USE_ARTIFICIAL_MATRICES']=0
-    ['USE_ARTIFICIAL_MATRICES']=1
+    ['USE_ARTIFICIAL_MATRICES']=0
+    # ['USE_ARTIFICIAL_MATRICES']=1
 
     ['output_to_files']=0
     # ['output_to_files']=1
 
+    # K dimension.
+    ['K_DIM']='16'
+    # ['K_DIM']='32'
+    # ['K_DIM']='64'
+    # ['K_DIM']='128'
+    # ['K_DIM']='256'
+
     # Cores / Threads to utilize. Use spaces to define a set of different thread numbers to benchmark.
-    # ['cores']="$num_cores" # always run with maximum number of cores on Banana Pi
+    ['cores']="$num_cores" # always run with maximum number of cores on Banana Pi
     # ['cores']=1 # always run with 1 core in synth-hca (RAVE emulation)
-    ['cores']=16
+    # ['cores']=16
 
     ################################## 
 
@@ -152,6 +159,7 @@ conf_vars=(
 
     # Path for the validation matrices.
     ['path_validation']="$( options=(
+                        "${HOME}/Data/graphs/tamu/matrices"
                         "${script_dir}/validation_matrices"
                     )
                     find_valid_dir "${options[@]}"
@@ -181,18 +189,24 @@ declare -A progs
 
 # SpMV kernels to benchmark (uncomment the ones you want).
 progs=(
-    ['csr_naive_d']="${script_dir}/src/spmv_csr_naive_d.exe"
-    ['csr_vec_d']="${script_dir}/src/spmv_csr_vec_d.exe"
+    # ['csr_naive_d']="${script_dir}/src/spmv_csr_naive_d.exe"
+    # ['csr_vec_d']="${script_dir}/src/spmv_csr_vec_d.exe"
 
-    ['csr_vector_riscv_d']="${script_dir}/src/spmv_csr_vector_riscv_d.exe"
-    ['csr_vector_riscv_bulk_d']="${script_dir}/src/spmv_csr_vector_riscv_bulk_d.exe"
+    # ['csr_vector_riscv_d']="${script_dir}/src/spmv_csr_vector_riscv_d.exe"
+    # ['csr_vector_riscv_bulk_d']="${script_dir}/src/spmv_csr_vector_riscv_bulk_d.exe"
 
-    ['sell_d']="${script_dir}/src/spmv_sell_d.exe"
-    ['sell_sorted_d']="${script_dir}/src/spmv_sell_sorted_d.exe"
+    # ['sell_d']="${script_dir}/src/spmv_sell_d.exe"
+    # ['sell_sorted_d']="${script_dir}/src/spmv_sell_sorted_d.exe"
 
-    ['sell_c_s_d']="${script_dir}/src/spmv_sell_c_s_d.exe"
+    # ['sell_c_s_d']="${script_dir}/src/spmv_sell_c_s_d.exe"
 
-    ['div_rf_d']="${script_dir}/src/spmv_div_rf_d.exe"
+    # ['div_rf_d']="${script_dir}/src/spmv_div_rf_d.exe"
+
+    ['sddmm_csr_d']="${script_dir}/src/sddmm_csr_d.exe"
+    ['sddmm_csr_vec_d']="${script_dir}/src/sddmm_csr_vec_d.exe"
+    ['sddmm_coo_vec_d']="${script_dir}/src/sddmm_coo_vec_d.exe"
+    ['sddmm_coo_vec_z_order_d']="${script_dir}/src/sddmm_coo_vec_z_order_d.exe"
+
 )
 
 # Export variables for make.
