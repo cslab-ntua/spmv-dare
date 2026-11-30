@@ -70,7 +70,8 @@ else
     CC          ?= clang
     AVCC        ?= clang
     LLVM        ?= clang
-    LLVM_FLAGS = $(SELLCS_DEFS) -mepi -DEPI_INTRINSICS
+    #LLVM_FLAGS = $(SELLCS_DEFS) -mepi -DEPI_INTRINSICS
+    LLVM_FLAGS = $(SELLCS_DEFS) -mepi
 
     ifdef DBG
        CFLAGS     = $(SELLCS_DEFS) -O0 -g -ggdb -DSELLCS_DEBUG $(PARAMS)
