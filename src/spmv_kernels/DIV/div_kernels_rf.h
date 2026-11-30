@@ -154,7 +154,7 @@ quicksort_cmp(struct cmp_data_packed_t a, struct cmp_data_packed_t b, __attribut
 	return (va > vb) ? 1 : (va < vb) ? -1 : 0;
 }
 
-
+#if VEC_LEN <= 16   /* Blocked quicksort uses a 2^VEC_LEN permutation table: unusable for wide vectors. */
 // Quicksort_blocked
 #include "sort/quicksort_blocked/quicksort_blocked_gen_undef.h"
 #define QUICKSORT_BLOCKED_GEN_TYPE_1  struct cmp_data_packed_t
@@ -254,7 +254,7 @@ quicksort_blocked_buffer_and_partition_block(struct cmp_data_packed_t pivot_scal
 	*i_buf_r_ptr -= num_gt;
 	*i_buf_l_ptr += VEC_LEN - num_gt;
 }
-
+#endif /* VEC_LEN <= 8 */
 
 // #ifdef __cplusplus
 // extern "C"{

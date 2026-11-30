@@ -4,7 +4,9 @@ script_dir="$(dirname "$(readlink -e "${BASH_SOURCE[0]}")")"
 source "$script_dir"/config.sh
 echo
 
-if ((RAVE_EMULATION)); then
+if ((OCT_QEMU_EMULATION)); then
+    export ARCH='qemu'
+elif ((RAVE_EMULATION)); then
     export ARCH='rave'
 else
     export ARCH="$(uname -m)"
@@ -37,10 +39,14 @@ validation_dirs=(
 matrices_validation=( 
     $(
         for ((i=0;i<${#matrices_validation[@]};i++)); do
-            m="${matrices_validation[i]}.mtx"
+            m="${matrices_validation[i]}"
             for d in "${path_validation[@]}"; do
-                if [[ -f "${d}/${m}" ]]; then
-                    echo "${d}/${m}"
+                if [[ -f "${d}/${m}.mtx" ]]; then
+                    echo "${d}/${m}.mtx"
+                    break
+                fi
+                if [[ -f "${d}/${m}/${m}.mtx" ]]; then
+                    echo "${d}/${m}/${m}.mtx"
                     break
                 fi
             done
@@ -77,7 +83,9 @@ bench()
             prog_name="$(basename "$prog")"
             export PROGG="${prog_name}"
             
-            if ((RAVE_EMULATION)); then
+            if ((OCT_QEMU_EMULATION)); then
+                "$QEMU_BIN" -L "$QEMU_LD_PREFIX" -cpu "$QEMU_CPU" "$prog" "${prog_args[@]}" 2>'tmp.err'
+            elif ((RAVE_EMULATION)); then
                 trace_rave_1_0 "$prog" "${prog_args[@]}"  2>"tmp.err" # this is located in /apps/riscv/sdv_trace/util
             else
                 "$prog" "${prog_args[@]}"  2>'tmp.err'
@@ -126,7 +134,13 @@ for format_name in "${!progs[@]}"; do
     echo "number of matrices: ${#prog_args[@]}"
 
     # Just print the output labels first.
-    "$prog"
+    if ((OCT_QEMU_EMULATION)); then
+        "$QEMU_BIN" -L "$QEMU_LD_PREFIX" -cpu "$QEMU_CPU" "$prog"
+    elif ((RAVE_EMULATION)); then
+        trace_rave_1_0 "$prog"
+    else
+        "$prog"
+    fi
 
     rep=1
     # rep=5

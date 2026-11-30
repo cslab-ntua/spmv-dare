@@ -67,23 +67,39 @@ num_cores="$(( num_cpus / $(echo "$cpu_info" | awk '/^Thread\(s\) per core:/ {pr
 declare -A conf_vars
 conf_vars=(
 
+    # Whether the OCT QEMU emulator is used.
+    ['OCT_QEMU_EMULATION']=0
+    # ['OCT_QEMU_EMULATION']=1
+
+    # Path to QEMU RISC-V user emulator and cross library prefix
+    ['QEMU_BIN']="${QEMU_BIN:-${script_dir}/../../vec_sdv1/build/qemu-riscv64}"
+    ['QEMU_LD_PREFIX']="${QEMU_LD_PREFIX:-/usr/riscv64-linux-gnu}"
+    ['QEMU_CPU']="${QEMU_CPU:-max,vlen=16384}"
+
     # Whether the RAVE emulator is used.
-     ['RAVE_EMULATION']=0
-    #['RAVE_EMULATION']=1
+    ['RAVE_EMULATION']=0
+    # ['RAVE_EMULATION']=1
 
     # Whether to enable tracing with SDV.
-     ['SDV_TRACING']=0
-    #['SDV_TRACING']=1
+    ['SDV_TRACING']=0
+    # ['SDV_TRACING']=1
 
-    #['USE_ARTIFICIAL_MATRICES']=0
-    ['USE_ARTIFICIAL_MATRICES']=1
-
+    ['USE_ARTIFICIAL_MATRICES']=0
+    #['USE_ARTIFICIAL_MATRICES']=1
     ['output_to_files']=0
     # ['output_to_files']=1
 
+    # K dimension.
+    ['K_DIM']='16'
+    # ['K_DIM']='32'
+    # ['K_DIM']='64'
+    # ['K_DIM']='128'
+    # ['K_DIM']='256'
+
     # Cores / Threads to utilize. Use spaces to define a set of different thread numbers to benchmark.
-    # ['cores']="$num_cores" # always run with maximum number of cores on Banana Pi
+    #['cores']="$num_cores" # always run with maximum number of cores on Banana Pi
     ['cores']=1 # always run with 1 core in synth-hca (RAVE emulation)
+    # ['cores']=16
 
     ################################## 
 
@@ -142,6 +158,7 @@ conf_vars=(
 
     # Path for the validation matrices.
     ['path_validation']="$( options=(
+                        "${HOME}/Data/graphs/tamu/matrices"
                         "${script_dir}/validation_matrices"
                     )
                     find_valid_dir "${options[@]}"
@@ -186,8 +203,9 @@ declare -A progs
 #    ['sell_sorted_f']="${script_dir}/src/spmv_sell_sorted_f.exe"
 #)
 
+
 progs=(
-    #FP64
+    # FP64 SpMV
     ['csr_naive_d']="${script_dir}/src/spmv_csr_naive_d.exe"
     ['csr_vec_d']="${script_dir}/src/spmv_csr_vec_d.exe"
 
@@ -198,10 +216,7 @@ progs=(
     ['sell_sorted_d']="${script_dir}/src/spmv_sell_sorted_d.exe"
     ['sell_c_s_d']="${script_dir}/src/spmv_sell_c_s_d.exe"
 
-    #['div_rf_d']="${script_dir}/src/spmv_div_rf_d.exe"
-    #
-    #FP32
-
+    # FP32 SpMV
     ['csr_naive_f']="${script_dir}/src/spmv_csr_naive_f.exe"
     ['csr_vec_f']="${script_dir}/src/spmv_csr_vec_f.exe"
 

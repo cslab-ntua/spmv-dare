@@ -333,7 +333,7 @@ compute_csr_vector_riscv(CSR * restrict csr, ValueType * restrict x, ValueType *
 
 
 #if defined(RISCV_VECTOR_BULK)
-void subkernel_csr_vector_riscv_bulk(CSR * restrict csr, ValueType * restrict x, ValueType * restrict y, long i_s, long i_e)
+/*void subkernel_csr_vector_riscv_bulk(CSR * restrict csr, ValueType * restrict x, ValueType * restrict y, long i_s, long i_e)
 {
 
 	int maxNaiveComputations = 5000;
@@ -343,7 +343,7 @@ void subkernel_csr_vector_riscv_bulk(CSR * restrict csr, ValueType * restrict x,
 	// long i;
 	long j_s, j_e; // Column Start, Column End
 
-	/* Get the max vector length */
+	// Get the max vector length 
 	//long maxVectorLength = __riscv_vsetvl_e64m1(0x7FFFFFFF);
 	#if DOUBLE
     		long maxVectorLength = __riscv_vsetvl_e64m1(0x7FFFFFFF);
@@ -351,15 +351,15 @@ void subkernel_csr_vector_riscv_bulk(CSR * restrict csr, ValueType * restrict x,
     		long maxVectorLength = __riscv_vsetvl_e32m1(0x7FFFFFFF);
 	#endif
 
-	/* Iterate through rows from start to see current step end */
+	// Iterate through rows from start to see current step end 
 	long currentRow = i_s;
 	long rowStart = i_s, rowEnd = i_e;
 	long nnz = 0;
 	long rowsToCompute = 0;
 
-	/* While givenVectorLength is less than the maxVectorLength (architecture specific), add more rows to the vector */
+	// While givenVectorLength is less than the maxVectorLength (architecture specific), add more rows to the vector 
 	while (rowStart < rowEnd) {
-		/* Find start and end of current computation part */
+		// Find start and end of current computation part 
 		while (nnz < maxVectorLength || currentRow < rowEnd) {
 			j_s = csr->row_ptr[rowStart];
 			j_e = csr->row_ptr[currentRow + 1];
@@ -372,11 +372,11 @@ void subkernel_csr_vector_riscv_bulk(CSR * restrict csr, ValueType * restrict x,
 			nnz = j_e - j_s;
 
 			if (nnz >= maxVectorLength) {
-				/* Check if we should calculate using the naive method instead */
+				// Check if we should calculate using the naive method instead 
 				rowsToCompute = currentRow - rowStart;
 
 				if (rowsToCompute == 1) {
-					/* Non zeroes per row already filled with one row, use naive method instead */					
+					// Non zeroes per row already filled with one row, use naive method instead 				
 					if (naiveComputationsCounter >= maxNaiveComputations) {
 						subkernel_csr_vector_riscv(csr, x, y, rowStart, rowEnd);
 						return;
@@ -389,26 +389,26 @@ void subkernel_csr_vector_riscv_bulk(CSR * restrict csr, ValueType * restrict x,
 						continue;
 					}
 				}
-				/* If we ended up here, that means that we can "efficiently" execute using the other method, meaning that
-					multiple rows should be loaded and that we have found our start and end row indices. */
+				// If we ended up here, that means that we can "efficiently" execute using the other method, meaning that
+					multiple rows should be loaded and that we have found our start and end row indices. 
 				else {
 					break;
 				}
 			}
 
-			/* We haven't filled the rows yet */
+			// We haven't filled the rows yet 
 			currentRow++;
 		}
 
-		/* I have found that the current j_e - j_s difference is larger than my 
+		// I have found that the current j_e - j_s difference is larger than my 
 			maxVectorLength, so the endRow of the comp part should be one less than than the currentRow.
 			Basically I am doing a mini-kernel between rows i_s=rowStart and i_e=currentRow-1.
-		*/
+		
 
 		if (currentRow > rowEnd) {
 			currentRow = rowEnd;
 		}
-		/* Actually Execute Kernel */
+		// Actually Execute Kernel 
 		currentRow -= 1;
 	
 		if (rowStart == currentRow) {
@@ -426,7 +426,7 @@ void subkernel_csr_vector_riscv_bulk(CSR * restrict csr, ValueType * restrict x,
 		long givenVectorLength = __riscv_vsetvl_e32m1(nnz);
 #endif
 		if (givenVectorLength != nnz) {
-			/* Create a fail-safe for this one as well. Basically make it run the naive vectorization version */
+			// Create a fail-safe for this one as well. Basically make it run the naive vectorization version 
 			subkernel_csr_vector_riscv(csr, x, y, rowStart, currentRow - 1);
 			rowStart = currentRow;
 			continue;
@@ -439,7 +439,7 @@ void subkernel_csr_vector_riscv_bulk(CSR * restrict csr, ValueType * restrict x,
 		vuint32mf2_t vthree = __riscv_vmv_v_x_u32mf2(3, givenVectorLength);
 		v_idx_col = __riscv_vsll_vv_u32mf2(v_idx_col, vthree, givenVectorLength);
 		vfloat64m1_t vx = __riscv_vluxei32_v_f64m1(x, v_idx_col, givenVectorLength);
-		/* Debug: store vx to array and print contents */
+		// Debug: store vx to array and print contents 
 		vfloat64m1_t vprod = __riscv_vfmul_vv_f64m1(va, vx, givenVectorLength);
 #else
                 vfloat32m1_t va = __riscv_vle32_v_f32m1(&csr->a[j_s], givenVectorLength);
@@ -448,12 +448,12 @@ void subkernel_csr_vector_riscv_bulk(CSR * restrict csr, ValueType * restrict x,
                 vuint32m1_t vtwo = __riscv_vmv_v_x_u32m1(2, givenVectorLength);
                 v_idx_col = __riscv_vsll_vv_u32m1(v_idx_col, vtwo, givenVectorLength);
                 vfloat32m1_t vx = __riscv_vluxei32_v_f32m1(x, v_idx_col, givenVectorLength);
-                /* Debug: store vx to array and print contents */
+                // Debug: store vx to array and print contents 
                 vfloat32m1_t vprod = __riscv_vfmul_vv_f32m1(va, vx, givenVectorLength);
 #endif
 
 
-		/* Loop through rows again. Should keep in an array the number of elements per row to handle the shifts */
+		// Loop through rows again. Should keep in an array the number of elements per row to handle the shifts 
 		long currentNnz = 0;
 		for (long i_sum = rowStart; i_sum < currentRow; i_sum++) {
 			currentNnz = csr->row_ptr[i_sum + 1] - csr->row_ptr[i_sum];
@@ -467,22 +467,237 @@ void subkernel_csr_vector_riscv_bulk(CSR * restrict csr, ValueType * restrict x,
 			vfloat64m1_t sum = __riscv_vfmv_v_f_f64m1(0.0, currentNnz);
 			sum = __riscv_vfredusum_vs_f64m1_f64m1(vprod, sum, currentNnz);
 			y[i_sum] = __riscv_vfmv_f_s_f64m1_f64(sum);
-			/* Shift positions using slidedown */
+			// Shift positions using slidedown 
 			vprod = __riscv_vslidedown_vx_f64m1(vprod, currentNnz, givenVectorLength);
 #else
                         vfloat32m1_t sum = __riscv_vfmv_v_f_f32m1(0.0, currentNnz);
                         sum = __riscv_vfredusum_vs_f32m1_f32m1(vprod, sum, currentNnz);
                         y[i_sum] = __riscv_vfmv_f_s_f32m1_f32(sum);
-                        /* Shift positions using slidedown */
+                        // Shift positions using slidedown
                         vprod = __riscv_vslidedown_vx_f32m1(vprod, currentNnz, givenVectorLength);
 #endif
 		}
-
-		/* Update rowStart */
 		rowStart = currentRow;
 	}
 
 	return;
+}*/
+
+void subkernel_csr_vector_riscv_bulk(
+    CSR * restrict csr,
+    ValueType * restrict x,
+    ValueType * restrict y,
+    long i_s,
+    long i_e)
+{
+    const int maxNaiveComputations = 5000;
+    int naiveComputationsCounter = 0;
+
+    // Maximum vector length for the selected precision.
+#if DOUBLE
+    const long maxVectorLength =
+        __riscv_vsetvl_e64m1(0x7FFFFFFF);
+#else
+    const long maxVectorLength =
+        __riscv_vsetvl_e32m1(0x7FFFFFFF);
+#endif
+
+    long rowStart = i_s;
+    const long rowEnd = i_e;
+
+    while (rowStart < rowEnd) {
+
+        long j_s = csr->row_ptr[rowStart];
+
+        // Exclusive upper boundary of the current group.
+        long currentRow = rowStart;
+
+        // Group consecutive rows that fit in one vector.
+        while (currentRow < rowEnd) {
+
+            long candidateNnz =
+                csr->row_ptr[currentRow + 1] - j_s;
+
+            if (candidateNnz > maxVectorLength)
+                break;
+
+            currentRow++;
+        }
+
+        // A single row exceeds the maximum vector length.
+        // Fall back to the naive vectorized implementation.
+        if (currentRow == rowStart) {
+
+            if (naiveComputationsCounter >=
+                maxNaiveComputations) {
+
+                subkernel_csr_vector_riscv(
+                    csr, x, y, rowStart, rowEnd);
+
+                return;
+            }
+
+            subkernel_csr_vector_riscv(
+                csr, x, y, rowStart, rowStart + 1);
+
+            naiveComputationsCounter++;
+            rowStart++;
+
+            continue;
+        }
+
+        long j_e = csr->row_ptr[currentRow];
+        long nnz = j_e - j_s;
+
+        // Handle groups containing only empty rows.
+        if (nnz == 0) {
+
+            for (long i = rowStart; i < currentRow; i++)
+                y[i] = 0;
+
+            rowStart = currentRow;
+            continue;
+        }
+
+        // Set the vector length for the current group.
+#if DOUBLE
+        long givenVectorLength =
+            __riscv_vsetvl_e64m1(nnz);
+#else
+        long givenVectorLength =
+            __riscv_vsetvl_e32m1(nnz);
+#endif
+
+        // Fall back if the requested VL cannot be provided.
+        if (givenVectorLength != nnz) {
+
+            subkernel_csr_vector_riscv(
+                csr, x, y, rowStart, currentRow);
+
+            rowStart = currentRow;
+            continue;
+        }
+
+        // Load matrix values and column indices.
+#if DOUBLE
+
+        vfloat64m1_t va =
+            __riscv_vle64_v_f64m1(
+                &csr->a[j_s], givenVectorLength);
+
+        vuint32mf2_t v_idx_col =
+            __riscv_vle32_v_u32mf2(
+                (uint32_t *) &csr->ja[j_s],
+                givenVectorLength);
+
+        // FP64: Convert column indices into byte offsets.
+        vuint32mf2_t vthree =
+            __riscv_vmv_v_x_u32mf2(
+                3, givenVectorLength);
+
+        v_idx_col =
+            __riscv_vsll_vv_u32mf2(
+                v_idx_col, vthree, givenVectorLength);
+
+        // Gather the corresponding elements of x.
+        vfloat64m1_t vx =
+            __riscv_vluxei32_v_f64m1(
+                x, v_idx_col, givenVectorLength);
+
+        // Multiply all nonzeros in the current group.
+        vfloat64m1_t vprod =
+            __riscv_vfmul_vv_f64m1(
+                va, vx, givenVectorLength);
+
+#else
+
+        vfloat32m1_t va =
+            __riscv_vle32_v_f32m1(
+                &csr->a[j_s], givenVectorLength);
+
+        vuint32m1_t v_idx_col =
+            __riscv_vle32_v_u32m1(
+                (uint32_t *) &csr->ja[j_s],
+                givenVectorLength);
+
+        // FP32: Convert column indices into byte offsets.
+        vuint32m1_t vtwo =
+            __riscv_vmv_v_x_u32m1(
+                2, givenVectorLength);
+
+        v_idx_col =
+            __riscv_vsll_vv_u32m1(
+                v_idx_col, vtwo, givenVectorLength);
+
+        // Gather the corresponding elements of x.
+        vfloat32m1_t vx =
+            __riscv_vluxei32_v_f32m1(
+                x, v_idx_col, givenVectorLength);
+
+        // Multiply all nonzeros in the current group.
+        vfloat32m1_t vprod =
+            __riscv_vfmul_vv_f32m1(
+                va, vx, givenVectorLength);
+
+#endif
+
+        // Reduce the products separately for each row.
+        for (long i_sum = rowStart;
+             i_sum < currentRow;
+             i_sum++) {
+
+            long currentNnz =
+                csr->row_ptr[i_sum + 1] -
+                csr->row_ptr[i_sum];
+
+            // Empty row.
+            if (currentNnz == 0) {
+                y[i_sum] = 0;
+                continue;
+            }
+
+#if DOUBLE
+
+            vfloat64m1_t sum =
+                __riscv_vfmv_v_f_f64m1(
+                    0.0, currentNnz);
+
+            sum =
+                __riscv_vfredusum_vs_f64m1_f64m1(
+                    vprod, sum, currentNnz);
+
+            y[i_sum] =
+                __riscv_vfmv_f_s_f64m1_f64(sum);
+
+            // Move the next row's products to the front.
+            vprod =
+                __riscv_vslidedown_vx_f64m1(
+                    vprod, currentNnz, givenVectorLength);
+
+#else
+
+            vfloat32m1_t sum =
+                __riscv_vfmv_v_f_f32m1(
+                    0.0f, currentNnz);
+
+            sum =
+                __riscv_vfredusum_vs_f32m1_f32m1(
+                    vprod, sum, currentNnz);
+
+            y[i_sum] =
+                __riscv_vfmv_f_s_f32m1_f32(sum);
+
+            // Move the next row's products to the front.
+            vprod =
+                __riscv_vslidedown_vx_f32m1(
+                    vprod, currentNnz, givenVectorLength);
+
+#endif
+        }
+
+        // Advance to the next unprocessed row.
+        rowStart = currentRow;
+    }
 }
 
 void
