@@ -98,8 +98,8 @@ conf_vars=(
 
     # Cores / Threads to utilize. Use spaces to define a set of different thread numbers to benchmark.
     #['cores']="$num_cores" # always run with maximum number of cores on Banana Pi
-    ['cores']=1 # always run with 1 core in synth-hca (RAVE emulation)
-    # ['cores']=16
+    #['cores']=1 # always run with 1 core in synth-hca (RAVE emulation)
+    ['cores']=8
 
     ################################## 
 
@@ -216,6 +216,12 @@ progs=(
     ['sell_sorted_d']="${script_dir}/src/spmv_sell_sorted_d.exe"
     ['sell_c_s_d']="${script_dir}/src/spmv_sell_c_s_d.exe"
 
+    # FP64 SDDMM
+    ['sddmm_csr_d']="${script_dir}/src/sddmm_csr_d.exe"
+    ['sddmm_csr_vec_d']="${script_dir}/src/sddmm_csr_vec_d.exe"
+    ['sddmm_coo_vec_d']="${script_dir}/src/sddmm_coo_vec_d.exe"
+    ['sddmm_coo_vec_z_order_d']="${script_dir}/src/sddmm_coo_vec_z_order_d.exe"
+    
     # FP32 SpMV
     ['csr_naive_f']="${script_dir}/src/spmv_csr_naive_f.exe"
     ['csr_vec_f']="${script_dir}/src/spmv_csr_vec_f.exe"
