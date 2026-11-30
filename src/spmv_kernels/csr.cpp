@@ -146,7 +146,7 @@ csr_to_format(INT_T * row_ptr, INT_T * col_ind, ValueTypeReference * values, lon
 
 __attribute__((hot,pure))
 static inline
-double
+ValueType
 subkernel_row_csr_scalar(CSRArrays * restrict csr, ValueType * restrict x, long j_s, long j_e)
 {
 	ValueType sum;

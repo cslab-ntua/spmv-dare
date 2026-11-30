@@ -11,7 +11,10 @@ extern "C"{
 #endif
 	#include "macros/macrolib.h"
 	#include "time_it.h"
-	#include "time_it_tsc.h"
+	//#include "time_it_tsc.h"
+	#if defined(__x86_64__) || defined(__i386__)
+    		#include "time_it_tsc.h"
+	#endif
 	#include "parallel_util.h"
 
 	// #define VEC_FORCE
@@ -179,7 +182,7 @@ csr_to_format(INT_T * row_ptr, INT_T * col_ind, ValueTypeReference * values, lon
 
 __attribute__((hot,pure))
 static inline
-double
+ValueType
 subkernel_row_csr_vec(INT_T * restrict ja, ValueType * restrict a, ValueType * restrict x, long j_s, long j_e)
 {
 	long j, j_e_vector;

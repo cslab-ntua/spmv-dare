@@ -3,6 +3,7 @@ arch ?= riscv
 include setup/$(arch).mk
 CC=clang
 
+DOUBLE ?= 1
 LLVMSRC = sellcs_mv_kernels_epi.c   
 LLVMOBJ = $(patsubst %.c,%.o,$(LLVMSRC)) 
 
@@ -41,11 +42,17 @@ libsellcs-spmv_formatonly.a: $(BASEOBJ)
 	mkdir -p obj
 	mv *.o obj
 
+#$(BASEOBJ): %.o: %.c
+#	$(CC) -fPIC $(CFLAGS) -I. -o $@ -c $<
+
+#$(LLVMOBJ): %.o: %.c
+#	$(LLVM) -fPIC $(LLVM_FLAGS) -I. -o $@ -c $<
+
 $(BASEOBJ): %.o: %.c
-	$(CC) -fPIC $(CFLAGS) -I. -o $@ -c $<
+	$(CC) -fPIC $(CFLAGS) -DDOUBLE=$(DOUBLE) -I. -o $@ -c $<
 
 $(LLVMOBJ): %.o: %.c
-	$(LLVM) -fPIC $(LLVM_FLAGS) -I. -o $@ -c $<
+	$(LLVM) -fPIC $(LLVM_FLAGS) -DDOUBLE=$(DOUBLE) -I. -o $@ -c $<
 
 # $(AVOBJ): %.o: %.c
 # 	$(AVCC) -fPIC $(AVCC_FLAGS) -I. -o $@ -c $<

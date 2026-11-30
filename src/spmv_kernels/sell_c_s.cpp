@@ -1,7 +1,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <omp.h>
-
+#include <riscv_vector.h>
 #include "macros/cpp_defines.h"
 
 #include "spmv_kernel.h"
@@ -21,6 +21,11 @@ extern "C"{
 #ifdef __cplusplus
 }
 #endif
+
+#include <type_traits>
+
+static_assert(std::is_same<elem_t, ValueType>::value,
+              "SELL-C-sigma precision mismatch");
 
 struct SELLCS_Array : Matrix_Format
 {

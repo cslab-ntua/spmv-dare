@@ -68,14 +68,14 @@ declare -A conf_vars
 conf_vars=(
 
     # Whether the RAVE emulator is used.
-    # ['RAVE_EMULATION']=0
-    ['RAVE_EMULATION']=1
+     ['RAVE_EMULATION']=0
+    #['RAVE_EMULATION']=1
 
     # Whether to enable tracing with SDV.
-    # ['SDV_TRACING']=0
-    ['SDV_TRACING']=1
+     ['SDV_TRACING']=0
+    #['SDV_TRACING']=1
 
-    # ['USE_ARTIFICIAL_MATRICES']=0
+    #['USE_ARTIFICIAL_MATRICES']=0
     ['USE_ARTIFICIAL_MATRICES']=1
 
     ['output_to_files']=0
@@ -170,7 +170,24 @@ artificial_matrices_files=(
 declare -A progs
 
 # SpMV kernels to benchmark (uncomment the ones you want).
+#progs=(
+#
+#    ['csr_naive_d']="${script_dir}/src/spmv_csr_naive_d.exe"
+#    ['csr_vec_d']="${script_dir}/src/spmv_csr_vec_d.exe"
+#    ['csr_vector_riscv_d']="${script_dir}/src/spmv_csr_vector_riscv_d.exe"
+#    ['csr_vector_riscv_bulk_d']="${script_dir}/src/spmv_csr_vector_riscv_bulk_d.exe"
+#    ['sell_d']="${script_dir}/src/spmv_sell_d.exe"
+#    ['sell_sorted_d']="${script_dir}/src/spmv_sell_sorted_d.exe"
+#    ['sell_c_s_d']="${script_dir}/src/spmv_sell_c_s_d.exe"
+    #['div_rf_d']="${script_dir}/src/spmv_div_rf_d.exe"
+#    ['csr_vec_f']="${script_dir}/src/spmv_csr_vec_f.exe"
+#    ['csr_vector_riscv_f']="${script_dir}/src/spmv_csr_vector_riscv_f.exe"
+#    ['csr_vector_riscv_bulk_f']="${script_dir}/src/spmv_csr_vector_riscv_bulk_f.exe"
+#    ['sell_sorted_f']="${script_dir}/src/spmv_sell_sorted_f.exe"
+#)
+
 progs=(
+    #FP64
     ['csr_naive_d']="${script_dir}/src/spmv_csr_naive_d.exe"
     ['csr_vec_d']="${script_dir}/src/spmv_csr_vec_d.exe"
 
@@ -179,10 +196,21 @@ progs=(
 
     ['sell_d']="${script_dir}/src/spmv_sell_d.exe"
     ['sell_sorted_d']="${script_dir}/src/spmv_sell_sorted_d.exe"
-
     ['sell_c_s_d']="${script_dir}/src/spmv_sell_c_s_d.exe"
 
-    ['div_rf_d']="${script_dir}/src/spmv_div_rf_d.exe"
+    #['div_rf_d']="${script_dir}/src/spmv_div_rf_d.exe"
+    #
+    #FP32
+
+    ['csr_naive_f']="${script_dir}/src/spmv_csr_naive_f.exe"
+    ['csr_vec_f']="${script_dir}/src/spmv_csr_vec_f.exe"
+
+    ['csr_vector_riscv_f']="${script_dir}/src/spmv_csr_vector_riscv_f.exe"
+    ['csr_vector_riscv_bulk_f']="${script_dir}/src/spmv_csr_vector_riscv_bulk_f.exe"
+
+    ['sell_f']="${script_dir}/src/spmv_sell_f.exe"
+    ['sell_sorted_f']="${script_dir}/src/spmv_sell_sorted_f.exe"
+    ['sell_c_s_f']="${script_dir}/src/spmv_sell_c_s_f.exe"
 )
 
 # Export variables for make.

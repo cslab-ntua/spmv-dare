@@ -11,7 +11,12 @@ extern "C"{
 #endif
 	#include "macros/macrolib.h"
 	#include "time_it.h"
-	#include "time_it_tsc.h"
+	//#include "time_it_tsc.h"
+	
+	#if defined(__x86_64__) || defined(__i386__)
+    		#include "time_it_tsc.h"
+	#endif
+
 	#include "parallel_util.h"
 
 	#include <riscv_vector.h>
@@ -44,8 +49,15 @@ struct CSR : Matrix_Format
 	INT_T * ja;      // the colidx of each NNZ (of size nnz)
 	ValueType * a;   // the values (of size NNZ)
 
-	#ifdef EPI_INTRINSICS
+	/*#ifdef EPI_INTRINSICS
 	int64_t* localJa; // vvrettos: For riscv vector intrinsics (unused and uninitialized in all other builds)
+	#endif*/
+	#ifdef EPI_INTRINSICS
+    		#if DOUBLE
+        		int64_t* localJa;
+    		#else
+        		int32_t* localJa;
+    		#endif
 	#endif
 
 	CSR(INT_T * row_ptr_in, INT_T * col_ind, ValueTypeReference * values, long m, long n, long nnz) : Matrix_Format(m, n, nnz)
@@ -70,7 +82,7 @@ struct CSR : Matrix_Format
 		localJa = (typeof(localJa)) aligned_alloc(64, nnz * sizeof(*localJa));
 		#pragma omp parallel for
 		for(long i=0;i<nnz;i++)
-			localJa[i] = (int64_t) ja[i];
+			localJa[i] = ja[i]; //= (int64_t) ja[i];
 		#endif
 
 		tds = (typeof(tds)) aligned_alloc(64, num_threads * sizeof(*tds));
@@ -332,7 +344,12 @@ void subkernel_csr_vector_riscv_bulk(CSR * restrict csr, ValueType * restrict x,
 	long j_s, j_e; // Column Start, Column End
 
 	/* Get the max vector length */
-	long maxVectorLength = __riscv_vsetvl_e64m1(0x7FFFFFFF);
+	//long maxVectorLength = __riscv_vsetvl_e64m1(0x7FFFFFFF);
+	#if DOUBLE
+    		long maxVectorLength = __riscv_vsetvl_e64m1(0x7FFFFFFF);
+	#else
+    		long maxVectorLength = __riscv_vsetvl_e32m1(0x7FFFFFFF);
+	#endif
 
 	/* Iterate through rows from start to see current step end */
 	long currentRow = i_s;
